@@ -18,6 +18,10 @@
 #                                         terminal in colour, through git's pager
 #                                         (dotfiles git status -sb, git diff, git log
 #                                         @{u}..). Not for interactive ones (add -p)
+#   dotfiles incoming                     git fetch every repo, then per repo with
+#                                         something to pull: the commits
+#                                         (log HEAD..@{u}) and what they change
+#                                         (diff HEAD...@{u}). Changes nothing locally
 #   dotfiles timestamp <command> [args]   run a command, every output line (stdout
 #                                         and stderr) prefixed with the local time;
 #                                         exits with its status (LaunchAgents' logs)
@@ -126,13 +130,30 @@ git_each() {
   return "$rc"
 }
 
-# Captured output isn't a terminal: colour is forced, and git's own pager
-# (delta) gets all repos at once, with git's default LESS.
-git_all() {
-  if [ ! -t 1 ]; then git_each "$@"; return; fi
+# What a pull would bring in: the remote's commits, and its side of the diff
+# from where the branches split (three dots), so unpushed local commits don't
+# show up reversed. A repo without an upstream has nothing to pull.
+incoming_each() {
+  local i out rc=0
+  for i in "${!repos[@]}"; do
+    cz "$i" git -- fetch --quiet || rc=1
+    out="$(cz "$i" git -- log --oneline 'HEAD..@{upstream}' 2>/dev/null)" || continue
+    [ -n "$out" ] || continue
+    header "$i"
+    printf '%s\n\n' "$out"
+    cz "$i" git -- diff 'HEAD...@{upstream}' || rc=1
+  done
+  return "$rc"
+}
+
+# Runs $@ (git_each or incoming_each) for the terminal: its output is
+# captured, so colour is forced, and git's own pager (delta) gets all repos
+# at once, with git's default LESS.
+paged() {
+  if [ ! -t 1 ]; then "$@"; return; fi
   color=1
   export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.ui GIT_CONFIG_VALUE_0=always
-  git_each "$@" | LESS="${LESS-FRX}" sh -c "$(git var GIT_PAGER)"
+  "$@" | LESS="${LESS-FRX}" sh -c "$(git var GIT_PAGER)"
 }
 
 # Bash 3.2 has no printf %(...)T, macOS awk no strftime: one date per line is
@@ -147,7 +168,8 @@ timestamp() {
 case "${1:-}" in
   apply | update) cmd=$1; shift; "$cmd" "$@" ;;
   status | diff | push) "$1" ;;
-  git) shift; [ $# -gt 0 ] || { echo "dotfiles git: no git command" >&2; exit 2; }; git_all "$@" ;;
+  git) shift; [ $# -gt 0 ] || { echo "dotfiles git: no git command" >&2; exit 2; }; paged git_each "$@" ;;
+  incoming) paged incoming_each ;;
   timestamp) shift; [ $# -gt 0 ] || { echo "dotfiles timestamp: no command" >&2; exit 2; }; timestamp "$@" ;;
   *) sed -n 's/^# \{0,1\}//; /^Usage:/,/^$/p' "${BASH_SOURCE[0]}" >&2; exit 2 ;;
 esac

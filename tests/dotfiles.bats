@@ -89,6 +89,24 @@ setup() {
   [ "$(cat "$log")" = $'personal git -- diff\nbase git -- diff' ]
 }
 
+@test "incoming: fetches every repo, shows commits and diff only where some come in" {
+  overlay work
+  echo 'abc1234 new alias' > "$BATS_TEST_TMPDIR/git-work-log"
+  echo '+alias x=y' > "$BATS_TEST_TMPDIR/git-work-diff"
+  run "$src/bin/dotfiles.sh" incoming
+  [ "$status" -eq 0 ]
+  [ "$output" = $'==> overlay work\nabc1234 new alias\n\n+alias x=y' ]
+  [ "$(cat "$log")" = $'work git -- fetch --quiet\nwork git -- log --oneline HEAD..@{upstream}\nwork git -- diff HEAD...@{upstream}\nbase git -- fetch --quiet\nbase git -- log --oneline HEAD..@{upstream}' ]
+}
+
+@test "incoming: a repo that can't fetch is skipped, the exit status says so" {
+  overlay work
+  touch "$BATS_TEST_TMPDIR/fail-work"
+  run "$src/bin/dotfiles.sh" incoming
+  [ "$status" -eq 1 ]
+  [ -z "$output" ]
+}
+
 @test "git without a git command is an error" {
   run "$src/bin/dotfiles.sh" git
   [ "$status" -eq 2 ]
