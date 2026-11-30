@@ -151,7 +151,8 @@ the base second when both changed: `dotfiles apply` does this for every
 overlay, `dotfiles update` pulls them all first (and fast-forwards the
 Neovim config), `dotfiles status` shows what is left to apply in each,
 `dotfiles diff` what would change and `dotfiles push` pushes them;
-`dotfiles git <command>` runs any git command in each of them.
+`dotfiles git <command>` runs any git command in each of them and
+`dotfiles incoming` shows what `dotfiles update` would pull.
 `dotfiles-apply` and `dotfiles-update` are aliases for the first two.
 
 ## Day to day
@@ -166,6 +167,7 @@ dotfiles status         # anything left to apply, per repo
 dotfiles diff           # chezmoi diff of each repo with something to apply
 dotfiles push           # git push each repo with unpushed commits
 dotfiles git status -sb # any git command in each repo (git diff, git log, ...)
+dotfiles incoming       # fetch, then what a pull would bring in, per repo
 ```
 
 ## Drift detection
