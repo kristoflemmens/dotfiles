@@ -113,7 +113,7 @@ The user settled these; build on them:
   right side: status, duration, terraform, Azure (overlay), kube always:
   Starship can't react to what's being typed), plugins via antidote
   (`~/.config/zsh/plugins.txt`, overlays append their own list), only the oh-my-zsh alias sets for
-  git/kubectl/brew/eza, zoxide as `cd` instead of wd bookmarks (`wd` aliases `cd`),
+  git/kubectl/brew/terraform/eza, zoxide as `cd` instead of wd bookmarks (`wd` aliases `cd`),
   fzf key bindings and completion (no option-as-alt in Ghostty, so no alt-c).
 - Personal Mac: Node from Homebrew, no mise, no Java. Runtimes for work live
   in the work overlay.
