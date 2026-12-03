@@ -54,6 +54,15 @@ here. That comes from a private overlay repo per Mac, personal or work (see
   - `run_onchange_after_10` reruns `bin/brew-cleanup.sh` when `bin/sync-brewfile.sh` recorded new uninstall requests (a Brewfile entry deleted while no Brewfile changed since)
   - `run_onchange_after_11` sudo with the Apple Watch or Touch ID, also inside herdr/tmux: builds [pam-watchid](https://github.com/mostpinkest/pam-watchid) (not in Homebrew; `pamWatchid` in `.chezmoidata.yaml` pins the commit and archive checksum) into `/usr/local/lib/pam`, and owns `/etc/pam.d/sudo_local`: `pam_reattach` (Brewfile), `pam_watchid`, then `pam_tid` as fallback. The `pam_watchid` line is written only once the module is installed. Needs sudo: without a terminal it prints what to do and keeps running on every apply until done (its rendered content checks the live file, unlike the other scripts)
 
+## Agent rules and plugins
+
+`~/.claude/rules/*.md` holds rules Claude Code loads in every project
+(`dot_claude/rules/`); `~/.claude/CLAUDE.md` is left to installers such as
+graphify. Third-party Claude plugins are enabled in
+`.chezmoitemplates/claude-settings.jsonc`, their marketplace pinned by tag:
+ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
+shortcuts instead of writing `shortcut:` comments in code.
+
 ## Agent skills
 
 Every skill lives once in `~/.agents/skills/<name>/`, the location the agents
