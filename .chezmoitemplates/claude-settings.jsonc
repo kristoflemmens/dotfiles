@@ -17,5 +17,23 @@
   "promptSuggestionEnabled": false,
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  // Third-party plugins every Mac gets (Claude-only: hooks a skill can't
+  // bring). Pinned by tag; Claude Code installs an enabled plugin on its next
+  // start. Overlays add their own to these objects.
+  "enabledPlugins": {
+    // Lazy senior dev mode: smallest change that works. Its hooks (session,
+    // subagent and prompt) run node.
+    "ponytail@ponytail": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "ref": "v5.3.3"
+      },
+      "autoUpdate": false
+    }
+  }
 }
