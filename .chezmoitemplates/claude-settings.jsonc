@@ -14,6 +14,10 @@
   "tui": "fullscreen",
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
+  // The main model may consult Opus at key moments (Claude decides when; it
+  // counts toward usage). The main model itself isn't set here: /model writes
+  // it back to settings.json, so a shared value would show up as drift.
+  "advisorModel": "opus",
   "promptSuggestionEnabled": false,
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
