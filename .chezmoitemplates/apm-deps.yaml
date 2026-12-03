@@ -32,4 +32,10 @@ apm:
   - mattpocock/skills/skills/productivity/wait-what#v1.3.2
   - mattpocock/skills/skills/productivity/writing-for-agents#v1.3.2
   # others
+  # A Claude plugin repo with SKILL.md at its root: the plain form is read as
+  # a marketplace plugin and deployed twice (also under a hashed name), the
+  # skills: pin makes APM install it as the one skill.
+  - git: blader/humanizer
+    ref: v4.0.0
+    skills: [humanizer]
   - herdrdev/herdr/skills/herdr#v0.9.5
