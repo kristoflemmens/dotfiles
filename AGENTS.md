@@ -128,7 +128,8 @@ The user settled these; build on them:
   gnubin in PATH, so scripts keep the macOS versions. Scripts that need GNU
   call it explicitly (`gsed`).
 - XDG selectively, never by setting the XDG variables globally (that moves
-  zoxide/k9s/helm data out of ~/Library). Go uses its own env file (GOBIN
+  k9s/helm data out of ~/Library; zoxide 0.11+ uses ~/.local/share/zoxide
+  on its own). Go uses its own env file (GOBIN
   ~/.local/bin, GOPATH ~/.local/share/go); Rust RUSTUP_HOME/CARGO_HOME under
   ~/.local/share (old ~/.rustup/~/.cargo win where they exist); zsh, less and
   Python history in ~/.local/state. `.ssh`, `.docker`, `.kube`, `.gradle`,
