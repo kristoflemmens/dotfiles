@@ -6,3 +6,4 @@ tui.jsonc
 .claude/worktrees
 .claude_session
 .task
+mise.local.toml
