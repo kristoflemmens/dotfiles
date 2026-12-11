@@ -38,3 +38,8 @@ Library/**
 08-docker-config.sh
 11-sudo-local.sh
 {{ end }}
+{{- /* Copilot's files only where Copilot has made its folder. */}}
+{{ if not (stat (joinPath .chezmoi.homeDir ".copilot")) }}
+.copilot
+.copilot/**
+{{ end }}

@@ -11,6 +11,8 @@ setup() {
   export HOME="$BATS_TEST_TMPDIR/home"
   mkdir -p "$HOME/.config"
   cp -R "$BATS_TEST_DIRNAME/fixtures/dotfiles-overlay" "$HOME/.config/"
+  mkdir -p "$HOME/.copilot"
+  printf '{"theme": "mine"}\n' > "$HOME/.copilot/settings.json"
 
   osrc="$BATS_TEST_TMPDIR/overlay-src"
   mkdir -p "$HOME/.config/chezmoi-fixture" "$osrc/dot_agents/skills/fixture-own"
@@ -47,6 +49,23 @@ script() { # rendered run_ script, by name pattern
 
 @test "Claude Code settings: shared keys plus the overlay fragment" {
   grep -q '"fixtureClaude": true' "$HOME/.claude/settings.json"
+}
+
+@test "Copilot settings: shared plugin and overlay fragment, own keys stay" {
+  grep -q '"ponytail@ponytail": true' "$HOME/.copilot/settings.json"
+  grep -q '"fixtureCopilot": true' "$HOME/.copilot/settings.json"
+  grep -q '"theme": "mine"' "$HOME/.copilot/settings.json"
+}
+
+@test "Copilot: nothing is created on a Mac without ~/.copilot" {
+  rm -rf "$HOME/.copilot"
+  cm apply --force --exclude=scripts,externals
+  [ ! -e "$HOME/.copilot" ]
+}
+
+@test "ponytail has the same tag for Claude Code and Copilot" {
+  claude=$(grep -o '"ref": "[^"]*"' "$repo/.chezmoitemplates/claude-settings.jsonc")
+  [ "$claude" = "$(grep -o '"ref": "[^"]*"' "$repo/.chezmoitemplates/copilot-settings.jsonc")" ]
 }
 
 @test "VS Code settings: the JSONC fragment, comment and all, is merged" {

@@ -1,0 +1,4 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Copilot CLI settings.json, a merged file: .chezmoitemplates/merge-jsonc.
+       "keep" only for an existing file, so a missing one is still created. */ -}}
+{{ includeTemplate "merge-jsonc" (dict "root" . "shared" "copilot-settings.jsonc" "fragment" "copilot-settings.jsonc" "keep" (ne .chezmoi.stdin "")) -}}

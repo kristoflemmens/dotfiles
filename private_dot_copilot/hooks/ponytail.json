@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "timeoutSec": 15,
+        "bash": "d=\"${COPILOT_HOME:-$HOME/.copilot}\"; f=\"$d/installed-plugins/ponytail/ponytail/hooks/ponytail-activate.js\"; [ -f \"$f\" ] || exit 0; COPILOT_PLUGIN_DATA=\"$d/plugin-data/ponytail/ponytail\" node \"$f\" || exit 0"
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "timeoutSec": 15,
+        "bash": "d=\"${COPILOT_HOME:-$HOME/.copilot}\"; f=\"$d/installed-plugins/ponytail/ponytail/hooks/ponytail-mode-tracker.js\"; [ -f \"$f\" ] || exit 0; COPILOT_PLUGIN_DATA=\"$d/plugin-data/ponytail/ponytail\" node \"$f\" || exit 0"
+      }
+    ]
+  }
+}

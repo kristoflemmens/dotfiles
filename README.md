@@ -63,6 +63,12 @@ graphify. Third-party Claude plugins are enabled in
 ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
 shortcuts instead of writing `shortcut:` comments in code.
 
+Copilot CLI gets the same plugin from `.chezmoitemplates/copilot-settings.jsonc`,
+on Macs that have a `~/.copilot`: bump the tag in both files together.
+ponytail's own root `plugin.json` keeps Copilot from loading the plugin's
+hooks (v5.3.3), so `~/.copilot/hooks/ponytail.json` runs them. Once upstream
+fixes that, remove the file and delete the live copy, or they run twice.
+
 ## Agent skills
 
 Every skill lives once in `~/.agents/skills/<name>/`, the location the agents
@@ -132,6 +138,7 @@ when they exist, all under `~/.config/dotfiles-overlay/`:
 | `allowed_signers`                                     | appended to `~/.ssh/allowed_signers`                                                     |
 | `vscode-settings.jsonc`                               | VS Code `settings.json`: a JSONC object merged over the shared ones                      |
 | `claude-settings.jsonc`                               | `~/.claude/settings.json`: a JSONC object merged over the shared ones                    |
+| `copilot-settings.jsonc`                              | `~/.copilot/settings.json`: a JSONC object merged over the shared ones                   |
 | `1password-settings.jsonc`                            | 1Password's `settings.json`: a JSONC object merged over the shared ones                  |
 | `herdr-settings.toml`                                 | `~/.config/herdr/config.toml`: TOML tables merged over the shared ones                   |
 | `zsh/zshenv.zsh`, `zsh/zprofile.zsh`, `zsh/zshrc.zsh` | sourced by the zsh files                                                                 |

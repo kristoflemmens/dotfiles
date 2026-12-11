@@ -1,0 +1,20 @@
+// GitHub Copilot CLI settings every Mac with Copilot gets.
+// private_dot_copilot/modify_settings.json lays these over ~/.copilot/settings.json,
+// then the overlay's ~/.config/dotfiles-overlay/copilot-settings.jsonc.
+{
+  // Third-party plugins. Copilot installs an enabled one when a session
+  // starts. Keep the ponytail tag equal to the one in claude-settings.jsonc.
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail",
+        "ref": "v5.3.3"
+      },
+      "autoUpdate": false
+    }
+  }
+}

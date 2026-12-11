@@ -25,7 +25,7 @@ export DOTFILES_NO_APP_CONTAINERS=1
 # shellcheck source=bin/lib/overlays.sh
 . "${SOURCE_DIR}/bin/lib/overlays.sh"
 
-# A merged file (a modify_ template: VS Code, Claude Code, APM, OpenLogi)
+# A merged file (a modify_ template: VS Code, Claude Code, Copilot, APM, OpenLogi)
 # gets rewritten by its app in its own key order. Same content once both
 # sides are normalised in the file's format = no drift.
 merged_unchanged() { # <path relative to ~> <chezmoi args...>
