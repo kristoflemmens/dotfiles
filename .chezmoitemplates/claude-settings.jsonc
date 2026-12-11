@@ -28,8 +28,20 @@
   "enabledPlugins": {
     // Lazy senior dev mode: smallest change that works. Its hooks (session,
     // subagent and prompt) run node.
-    "ponytail@ponytail": true
+    "ponytail@ponytail": true,
+    // Synced from claude.ai: the first is unused, the other two are off
+    // unless an overlay turns them on.
+    "cowork-plugin-management@synced": false,
+    "home-assistant-best-practices@synced": false,
+    "victorialogs-query@synced": false
   },
+  // The same two also arrive as plain claude.ai skills once the plugin is off.
+  "skillOverrides": {
+    "anthropic-skills:home-assistant-best-practices": "off",
+    "anthropic-skills:victorialogs-query": "off"
+  },
+  // An overlay allows it again with an empty list.
+  "deniedMcpServers": [{ "serverName": "claude.ai Home Assistant" }],
   "extraKnownMarketplaces": {
     "ponytail": {
       "source": {
