@@ -57,8 +57,8 @@ script() { # rendered run_ script, by name pattern
   grep -q '"theme": "mine"' "$HOME/.copilot/settings.json"
 }
 
-@test "Copilot: nothing is created on a Mac without ~/.copilot" {
-  rm -rf "$HOME/.copilot"
+@test "Copilot: nothing is created without the overlay's copilot-settings.jsonc" {
+  rm -rf "$HOME/.copilot" "$HOME/.config/dotfiles-overlay/copilot-settings.jsonc"
   cm apply --force --exclude=scripts,externals
   [ ! -e "$HOME/.copilot" ]
 }

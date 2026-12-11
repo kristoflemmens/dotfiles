@@ -64,7 +64,7 @@ ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
 shortcuts instead of writing `shortcut:` comments in code.
 
 Copilot CLI gets the same plugin from `.chezmoitemplates/copilot-settings.jsonc`,
-on Macs that have a `~/.copilot`: bump the tag in both files together.
+only on Macs whose overlay has a `copilot-settings.jsonc` (`{}` is enough): bump the tag in both files together.
 ponytail's own root `plugin.json` keeps Copilot from loading the plugin's
 hooks (v5.3.3), so `~/.copilot/hooks/ponytail.json` runs them. Once upstream
 fixes that, remove the file and delete the live copy, or they run twice.

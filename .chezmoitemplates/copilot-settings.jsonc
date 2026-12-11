@@ -1,4 +1,5 @@
-// GitHub Copilot CLI settings every Mac with Copilot gets.
+// GitHub Copilot CLI settings for Macs whose overlay has a
+// copilot-settings.jsonc.
 // private_dot_copilot/modify_settings.json lays these over ~/.copilot/settings.json,
 // then the overlay's ~/.config/dotfiles-overlay/copilot-settings.jsonc.
 {
