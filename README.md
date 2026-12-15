@@ -28,7 +28,7 @@ here. That comes from a private overlay repo per Mac, personal or work (see
 - SSH client config (1Password agent, colima + `~/.ssh/config.d/*.conf` includes)
 - lazygit (`~/.config/lazygit`, also on macOS): diffs through delta (settings from `.gitconfig`), and `e` from
   lazygit.nvim opens the file in the surrounding Neovim (`nvim-remote`)
-- VS Code user settings, Ghostty, k9s, gh, colima template, OpenLogi (app
+- VS Code user settings, Ghostty, gh, colima template, OpenLogi (app
   settings and per-model mouse settings, merged into its config.toml), herdr
   (preferences merged into its config.toml), 1Password (preferences merged
   into the app's `settings.json` once the app has created it; the drift check
