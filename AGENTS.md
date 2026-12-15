@@ -98,18 +98,14 @@ Done means all of these hold:
 
 ## Operating on the user's Mac
 
-- **Work in worktrees, never in the checkouts chezmoi reads.** The source dirs
-  (`~/.local/share/chezmoi`, the overlays' `~/.local/share/chezmoi-<name>`, and
-  the symlinks to them in `~/Projects/Personal/dotfiles/`) are what
-  `dotfiles apply` applies: their HEAD must stay on `main`, with no
-  uncommitted changes of yours. Make a branch in a worktree under
-  `~/Projects/Personal/dotfiles/.worktrees/<repo>-<branch>`
-  (`git -C <source dir> worktree add -b <branch> <path> main`), work, push and
-  open the PR from there. Never `git checkout -b` or edit files in a source
-  dir. Apply only after the PR is merged and the source dir pulled
-  (`dotfiles update`); to try a change first, `chezmoi --source <worktree>
-  diff`. Remove the worktree after the merge (`git worktree remove <path>`).
-  An overlay's own AGENTS.md defers to this one.
+- **The source dirs stay on `main`** (see `~/.claude/rules/worktrees.md`):
+  `~/.local/share/chezmoi`, the overlays' `~/.local/share/chezmoi-<name>` and
+  the symlinks to them in `~/Projects/Personal/dotfiles/` are what `dotfiles
+  apply` applies, so a branch checked out there gets applied. Branch in a
+  worktree under `~/Projects/Personal/dotfiles/.worktrees/`, apply only after
+  the PR is merged and the source dir pulled (`dotfiles update`); to try a
+  change first, `chezmoi --source <worktree> diff`. An overlay's own AGENTS.md
+  defers to this one.
 - `chezmoi apply <dir>` applies everything under that directory. To leave one
   file alone, pass file paths, never a parent directory.
 - Restart the Dock with `launchctl kickstart -k gui/$(id -u)/com.apple.Dock.agent`:
