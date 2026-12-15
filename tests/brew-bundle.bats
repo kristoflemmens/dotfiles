@@ -33,6 +33,14 @@ install brew "jq"
 cleanup brew "git" brew "bat" brew "jq" ' ]
 }
 
+@test "an overlay that keeps its Brewfile in the source root is still installed" {
+  overlay legacy
+  printf 'brew "old-place"\n' > "$BATS_TEST_TMPDIR/sources/legacy/Brewfile"
+  run "$src/bin/brew-bundle.sh"
+  [ "$status" -eq 0 ]
+  grep -q 'old-place' "$BATS_TEST_TMPDIR/brew.log"
+}
+
 @test "without an overlay only the shared Brewfile is installed" {
   run "$src/bin/brew-bundle.sh"
   [ "$status" -eq 0 ]

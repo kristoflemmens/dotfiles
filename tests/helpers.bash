@@ -45,5 +45,5 @@ overlay() { # name [Brewfile entry]
   local source="$BATS_TEST_TMPDIR/sources/$1"
   mkdir -p "$HOME/.config/chezmoi-$1" "$source"
   printf 'sourceDir: "%s"\n' "$source" > "$HOME/.config/chezmoi-$1/chezmoi.yaml"
-  [ -z "${2:-}" ] || printf '%s\n' "$2" > "$source/Brewfile"
+  [ -z "${2:-}" ] || { mkdir -p "$source/dot_config/dotfiles-overlay"; printf '%s\n' "$2" > "$source/dot_config/dotfiles-overlay/Brewfile"; }
 }

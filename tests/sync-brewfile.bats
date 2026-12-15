@@ -18,7 +18,8 @@ STUB
 
   printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   overlay personal
-  own="$BATS_TEST_TMPDIR/sources/personal/Brewfile"
+  own="$BATS_TEST_TMPDIR/sources/personal/dot_config/dotfiles-overlay/Brewfile"
+  mkdir -p "${own%/*}"
   : > "$own"
 }
 

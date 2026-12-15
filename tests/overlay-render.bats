@@ -15,7 +15,8 @@ setup() {
   osrc="$BATS_TEST_TMPDIR/overlay-src"
   mkdir -p "$HOME/.config/chezmoi-fixture" "$osrc/dot_agents/skills/fixture-own"
   printf 'sourceDir: "%s"\n' "$osrc" > "$HOME/.config/chezmoi-fixture/chezmoi.yaml"
-  printf 'brew "fixture-formula"\n' > "$osrc/Brewfile"
+  mkdir -p "$osrc/dot_config/dotfiles-overlay"
+  printf 'brew "fixture-formula"\n' > "$osrc/dot_config/dotfiles-overlay/Brewfile"
 
   cm() { chezmoi --source "$repo" --no-pager "$@"; }
   cm init
@@ -73,7 +74,7 @@ script() { # rendered run_ script, by name pattern
 @test "brew script reruns on the overlay's Brewfile (macOS)" {
   [[ $OSTYPE == darwin* ]] || skip "macOS script"
   run script 02-brew-bundle.sh
-  [[ $output == *"$osrc/Brewfile hash: "* ]]
+  [[ $output == *"$osrc/dot_config/dotfiles-overlay/Brewfile hash: "* ]]
 }
 
 @test "Docker config script merges the overlay's credHelpers (macOS)" {
