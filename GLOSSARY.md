@@ -34,7 +34,7 @@ overlay's fragment instead of owned.
 _Avoid_: managed settings, owned file
 
 **Own Brewfile**:
-The Brewfile of this machine's overlay, where ad-hoc installs are recorded.
+The Brewfile of this machine's overlay (`dot_config/dotfiles-overlay/Brewfile`), where ad-hoc installs are recorded.
 _Avoid_: personal Brewfile, local Brewfile
 
 **Shared Brewfile**:

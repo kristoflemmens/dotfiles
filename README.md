@@ -150,7 +150,7 @@ when they exist, all under `~/.config/dotfiles-overlay/`:
 | `zsh/plugins.txt`                                     | extra antidote bundles, appended to `~/.config/zsh/plugins.txt`                          |
 | `apm-deps.yaml`                                       | extra third-party skills (`apm:` list), appended to the dependencies in `~/.apm/apm.yml` |
 | `docker-config.json`                                  | a JSON object (its `credHelpers`) merged into `~/.docker/config.json` by `run_onchange_after_08` |
-| `Brewfile` (in the overlay's source dir)               | installed by `bin/brew-bundle.sh` after the shared one; ad-hoc installs land here        |
+| `Brewfile`                                            | installed by `bin/brew-bundle.sh` after the shared one; ad-hoc installs land here (an overlay may still keep it in its source root for now) |
 
 Adding an overlay `<name>` to a Mac, after the base bootstrap, with 1Password's
 SSH agent on (overlays are private and clone over SSH):
