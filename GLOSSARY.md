@@ -24,6 +24,10 @@ A file an overlay installs under `~/.config/dotfiles-overlay/` that a base
 template includes when present.
 _Avoid_: hook file, snippet, overlay config
 
+**Base config**:
+A file in `dot_config/dotfiles-base/` (installed as `~/.config/dotfiles-base/`) that the base's templates read first; the overlay's fragment of the same name comes after it.
+_Avoid_: shared template, shared fragment
+
 **Merged file**:
 A settings file an app also writes itself, laid over by the base and the
 overlay's fragment instead of owned.

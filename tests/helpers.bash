@@ -8,7 +8,7 @@ common_setup() {
   src="$BATS_TEST_TMPDIR/src"
   export HOME="$BATS_TEST_TMPDIR/home"
   unset XDG_STATE_HOME
-  mkdir -p "$src" "$HOME" "$BATS_TEST_TMPDIR/stubs"
+  mkdir -p "$src/dot_config/dotfiles-base" "$HOME" "$BATS_TEST_TMPDIR/stubs"
   cp -R "$BATS_TEST_DIRNAME/../bin" "$src/"
 
   cat > "$BATS_TEST_TMPDIR/stubs/chezmoi" <<'STUB'

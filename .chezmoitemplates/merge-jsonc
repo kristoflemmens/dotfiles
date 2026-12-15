@@ -1,20 +1,23 @@
-{{- /* A merged file in JSONC (GLOSSARY.md): lays .chezmoitemplates/<shared>
-       and then the overlay's fragment ~/.config/dotfiles-overlay/<fragment>
-       (a JSONC object, like the shared one) over the current file. Objects
-       are merged, lists replaced; what the app writes itself stays, and a
-       key removed here stays in the file until deleted there.
+{{- /* A merged file in JSONC (GLOSSARY.md): lays the base's
+       ~/.config/dotfiles-base/<name> and then the overlay's fragment
+       ~/.config/dotfiles-overlay/<name> (JSONC objects, same shape) over the
+       current file. Objects are merged, lists replaced; what the app writes
+       itself stays, and a key removed here stays in the file until deleted
+       there. The base layer is read from the source, not its copy in $HOME:
+       the copy may not be applied yet when this renders. Neither layer is
+       rendered: write $HOME or ~ where the app expands them.
        With "keep" true (an app that rewrites the file in its own key order),
        an empty file stays empty and a file that already holds every value
        is left byte for byte, so the app's reordering isn't drift.
        Call from a modify_ template:
-         includeTemplate "merge-jsonc" (dict "root" . "shared" "<x>.jsonc" "fragment" "<x>.jsonc") */ -}}
+         includeTemplate "merge-jsonc" (dict "root" . "name" "<x>.jsonc") */ -}}
 {{- $keep := get . "keep" -}}
 {{- $settings := dict -}}
 {{- if .root.chezmoi.stdin }}{{ $settings = .root.chezmoi.stdin | fromJsonc }}{{ end -}}
 {{- $before := toJson $settings -}}
-{{- $settings = mergeOverwrite $settings (includeTemplate .shared .root | fromJsonc) -}}
-{{- $overlay := joinPath .root.chezmoi.homeDir ".config/dotfiles-overlay" .fragment -}}
-{{- if stat $overlay }}{{ $settings = mergeOverwrite $settings (include $overlay | fromJsonc) }}{{ end -}}
+{{- range list (joinPath .root.chezmoi.sourceDir "dot_config/dotfiles-base" .name) (joinPath .root.chezmoi.homeDir ".config/dotfiles-overlay" .name) -}}
+{{-   if stat . }}{{ $settings = mergeOverwrite $settings (include . | fromJsonc) }}{{ end -}}
+{{- end -}}
 {{- if and $keep (not .root.chezmoi.stdin) -}}
 {{- else if and $keep (eq $before (toJson $settings)) -}}
 {{ .root.chezmoi.stdin }}

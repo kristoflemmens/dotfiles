@@ -6,7 +6,7 @@ set -euo pipefail
 # Runs when a skill list or the set of own skills in any source changes.
 # Overlays are applied first, and this repo's own skills before its after-
 # scripts, so a skill added in this apply is linked in this apply.
-# shared apm-deps.yaml hash: {{ includeTemplate "apm-deps.yaml" . | sha256sum }}
+# base apm-deps.yaml hash: {{ include "dot_config/dotfiles-base/apm-deps.yaml" | sha256sum }}
 {{- $overlay := joinPath .chezmoi.homeDir ".config/dotfiles-overlay/apm-deps.yaml" }}
 # overlay apm-deps.yaml hash: {{ if stat $overlay }}{{ include $overlay | sha256sum }}{{ end }}
 # own skills: {{ range glob (joinPath .chezmoi.sourceDir "dot_agents/skills/*") }}{{ base . }} {{ end }}

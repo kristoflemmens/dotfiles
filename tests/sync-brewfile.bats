@@ -16,7 +16,7 @@ STUB
   chmod +x "$BATS_TEST_TMPDIR"/stubs/*
   export PATH="$BATS_TEST_TMPDIR/stubs:$PATH" BREW="$BATS_TEST_TMPDIR/stubs/brew"
 
-  printf 'brew "git"\n' > "$src/Brewfile"
+  printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   overlay personal
   own="$BATS_TEST_TMPDIR/sources/personal/Brewfile"
   : > "$own"
@@ -30,7 +30,7 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
   installed 'brew "git"' '# Friendly cat' 'brew "bat"'
   sync
   [ "$(cat "$own")" = $'# Friendly cat\nbrew "bat"' ]
-  [ "$(cat "$src/Brewfile")" = 'brew "git"' ]
+  [ "$(cat "$src/dot_config/dotfiles-base/Brewfile")" = 'brew "git"' ]
 }
 
 @test "an uninstalled entry leaves the overlay Brewfile together with its comment" {
@@ -41,18 +41,18 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
 }
 
 @test "the shared Brewfile is only reported, never written" {
-  printf 'brew "git"\nbrew "jq"\n' > "$src/Brewfile"
+  printf 'brew "git"\nbrew "jq"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   installed 'brew "git"'
   sync
   [[ $output == *'not installed here'*'brew "jq"'* ]]
-  [ "$(cat "$src/Brewfile")" = $'brew "git"\nbrew "jq"' ]
+  [ "$(cat "$src/dot_config/dotfiles-base/Brewfile")" = $'brew "git"\nbrew "jq"' ]
 }
 
 @test "an entry deleted from a Brewfile is held back as an uninstall request" {
-  printf 'brew "git"\nbrew "jq"\n' > "$src/Brewfile"
+  printf 'brew "git"\nbrew "jq"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   installed 'brew "git"' 'brew "jq"'
   sync
-  printf 'brew "git"\n' > "$src/Brewfile"
+  printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   sync
   [ ! -s "$own" ]
   [ "$(pending)" = 'brew "jq"' ]
@@ -65,10 +65,10 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
 }
 
 @test "declaring an entry again cancels its uninstall request" {
-  printf 'brew "git"\nbrew "jq"\n' > "$src/Brewfile"
+  printf 'brew "git"\nbrew "jq"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   installed 'brew "git"' 'brew "jq"'
   sync
-  printf 'brew "git"\n' > "$src/Brewfile"
+  printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   sync
   printf 'brew "jq"\n' > "$own"
   sync
@@ -76,10 +76,10 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
 }
 
 @test "after brew-cleanup clears the requests, a kept package is recorded" {
-  printf 'brew "git"\nbrew "jq"\n' > "$src/Brewfile"
+  printf 'brew "git"\nbrew "jq"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   installed 'brew "git"' 'brew "jq"'
   sync
-  printf 'brew "git"\n' > "$src/Brewfile"
+  printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   sync
   rm "$HOME/.local/state/dotfiles/brewfile-removed"   # what brew-cleanup.sh does
   sync
@@ -95,7 +95,7 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
 }
 
 @test "an entry that moved to the shared Brewfile leaves the overlay Brewfile" {
-  printf 'brew "git"\nbrew "bats-core"\n' > "$src/Brewfile"
+  printf 'brew "git"\nbrew "bats-core"\n' > "$src/dot_config/dotfiles-base/Brewfile"
   printf '# Testing\nbrew "bats-core"\n# Friendly cat\nbrew "bat"\n' > "$own"
   installed 'brew "git"' 'brew "bats-core"' 'brew "bat"'
   sync

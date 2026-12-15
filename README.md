@@ -39,7 +39,7 @@ here. That comes from a private overlay repo per Mac, personal or work (see
   (`.chezmoiexternals/nvim.yaml`) and never pulled; commit and push in the fork
 - Agent skills, shared by every agent in `~/.agents/skills/` (see
   [Agent skills](#agent-skills))
-- `Brewfile` (shared, curated by hand); each overlay adds its own, maintained by `bin/sync-brewfile.sh`
+- `~/.config/dotfiles-base/Brewfile` (shared, curated by hand); each overlay adds its own, maintained by `bin/sync-brewfile.sh`
 - `macos-defaults.tsv` — Dock, Finder, trackpad, keyboard defaults
 - Scripts run by `chezmoi apply`:
   - `run_once_before_01` install Homebrew
@@ -59,7 +59,7 @@ here. That comes from a private overlay repo per Mac, personal or work (see
 `~/.claude/rules/*.md` holds rules Claude Code loads in every project
 (`dot_claude/rules/`); `~/.claude/CLAUDE.md` is left to installers such as
 graphify. Third-party Claude plugins are enabled in
-`.chezmoitemplates/claude-settings.jsonc`, their marketplace pinned by tag:
+`~/.config/dotfiles-base/claude-settings.jsonc`, their marketplace pinned by tag:
 ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
 shortcuts instead of writing `shortcut:` comments in code.
 
@@ -74,7 +74,7 @@ manages, is left alone).
   for every Mac, in an overlay for one Mac.
 - **Third-party skills:** installed by [APM](https://microsoft.github.io/apm/)
   at user scope (`~/.apm/apm.yml`, target `agent-skills`). The list for every
-  Mac is `.chezmoitemplates/apm-deps.yaml`; an overlay adds its own in
+  Mac is `~/.config/dotfiles-base/apm-deps.yaml`; an overlay adds its own in
   `~/.config/dotfiles-overlay/apm-deps.yaml`. `dot_apm/modify_apm.yml` owns
   the dependencies and targets in the manifest and leaves the rest to APM.
   Pin each entry (`owner/repo/skills/name#v1.0.0` or `#<sha>`). To add a skill,
@@ -123,6 +123,17 @@ lists them (`dotfiles`, the Brewfile scripts and the drift check use it), and
 `.zshrc` defines `chez<name>` for each: chezmoi with that overlay's own config
 and state.
 
+Base and overlay are configured the same way. The base's own configuration
+lives in `dot_config/dotfiles-base/`, installed as `~/.config/dotfiles-base/`
+(`apm-deps.yaml`, `claude-settings.jsonc`, `vscode-settings.jsonc`,
+`1password-settings.jsonc`, `herdr-settings.toml`, `openlogi-settings.toml`,
+`Brewfile`), so `chezmoi edit ~/.config/dotfiles-base/apm-deps.yaml` works like
+`chez<name> edit ~/.config/dotfiles-overlay/apm-deps.yaml`. The templates read
+the base layer from this repo's source, then the overlay's file of the same
+name from `~/.config/dotfiles-overlay/`; neither layer is rendered (write
+`$HOME` where the app expands it). The copy in `$HOME` is only the handle for
+`chezmoi edit`.
+
 This repo never refers to a specific overlay. It reads these optional files
 when they exist, all under `~/.config/dotfiles-overlay/`:
 
@@ -133,6 +144,7 @@ when they exist, all under `~/.config/dotfiles-overlay/`:
 | `vscode-settings.jsonc`                               | VS Code `settings.json`: a JSONC object merged over the shared ones                      |
 | `claude-settings.jsonc`                               | `~/.claude/settings.json`: a JSONC object merged over the shared ones                    |
 | `1password-settings.jsonc`                            | 1Password's `settings.json`: a JSONC object merged over the shared ones                  |
+| `openlogi-settings.toml`                              | OpenLogi's `config.toml`: `app_settings` and `models` merged over the shared ones        |
 | `herdr-settings.toml`                                 | `~/.config/herdr/config.toml`: TOML tables merged over the shared ones                   |
 | `zsh/zshenv.zsh`, `zsh/zprofile.zsh`, `zsh/zshrc.zsh` | sourced by the zsh files                                                                 |
 | `zsh/plugins.txt`                                     | extra antidote bundles, appended to `~/.config/zsh/plugins.txt`                          |

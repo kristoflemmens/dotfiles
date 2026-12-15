@@ -58,8 +58,14 @@ script() { # rendered run_ script, by name pattern
   grep -q 'fixture/skills/fixture-skill#v1.0.0' "$HOME/.apm/apm.yml"
 }
 
+@test "APM manifest: the base's skills come first, and the base list is a managed file" {
+  [ -f "$HOME/.config/dotfiles-base/apm-deps.yaml" ]
+  grep -n -e 'herdrdev/herdr/skills/herdr' -e 'fixture/skills/fixture-skill' "$HOME/.apm/apm.yml" | cut -d: -f2 | head -1 | grep -q herdrdev
+}
+
 @test "agent-skills script tracks the overlay list and the overlay's own skills" {
   run script agent-skills
+  [[ $output == *'base apm-deps.yaml hash: '[0-9a-f]* ]]
   [[ $output == *'overlay apm-deps.yaml hash: '[0-9a-f]* ]]
   [[ $output == *'chezmoi-fixture skills: fixture-own'* ]]
 }
