@@ -102,7 +102,7 @@ Done means all of these hold:
   `~/.local/share/chezmoi`, the overlays' `~/.local/share/chezmoi-<name>` and
   the symlinks to them in `~/Projects/Personal/dotfiles/` are what `dotfiles
   apply` applies, so a branch checked out there gets applied. Branch in a
-  worktree under `~/Projects/Personal/dotfiles/.worktrees/`, apply only after
+  worktree under the source dir's `.worktrees/` (chezmoi ignores it), apply only after
   the PR is merged and the source dir pulled (`dotfiles update`); to try a
   change first, `chezmoi --source <worktree> diff`. An overlay's own AGENTS.md
   defers to this one.
