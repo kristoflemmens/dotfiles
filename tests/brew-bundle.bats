@@ -19,7 +19,7 @@ STUB
   chmod +x "$BATS_TEST_TMPDIR/stubs/brew"
   export BREW="$BATS_TEST_TMPDIR/stubs/brew"
 
-  printf 'brew "git"\n' > "$src/Brewfile"
+  printf 'brew "git"\n' > "$src/dot_config/dotfiles-base/Brewfile"
 }
 
 @test "installs the shared Brewfile, then each overlay's, then cleans up over all of them" {

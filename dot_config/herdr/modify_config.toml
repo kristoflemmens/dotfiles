@@ -1,6 +1,8 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- /* Lays .chezmoitemplates/herdr-settings.toml, then the overlay's
-       ~/.config/dotfiles-overlay/herdr-settings.toml, over the current file
+{{- /* Lays the base's ~/.config/dotfiles-base/herdr-settings.toml (read
+       from the source: its copy in $HOME may not be applied yet), then the
+       overlay's ~/.config/dotfiles-overlay/herdr-settings.toml, over the
+       current file
        (tables merged, the later value wins); keys herdr writes itself
        stay. Before herdr's first run there is no file yet. */ -}}
 {{- $config := dict -}}
@@ -8,9 +10,9 @@
 {{- /* Compared after the merge: a file that already holds every value is
        left byte for byte, so the app's own layout isn't drift. */ -}}
 {{- $before := toJson $config -}}
-{{- $config = mergeOverwrite $config (includeTemplate "herdr-settings.toml" . | fromToml) -}}
-{{- $fragment := joinPath .chezmoi.homeDir ".config/dotfiles-overlay/herdr-settings.toml" -}}
-{{- if stat $fragment }}{{ $config = mergeOverwrite $config (include $fragment | fromToml) }}{{ end -}}
+{{- range list (joinPath .chezmoi.sourceDir "dot_config/dotfiles-base/herdr-settings.toml") (joinPath .chezmoi.homeDir ".config/dotfiles-overlay/herdr-settings.toml") -}}
+{{-   if stat . }}{{ $config = mergeOverwrite $config (include . | fromToml) }}{{ end -}}
+{{- end -}}
 {{- if and .chezmoi.stdin (eq $before (toJson $config)) -}}
 {{ .chezmoi.stdin }}
 {{- else -}}

@@ -33,12 +33,17 @@ target; Linux gets the shell, git and editor config:
 - Overlays are separate chezmoi sources with their own config and state
   (`~/.config/chezmoi-<name>/`). Apply the overlay first, then this repo
   (`dotfiles apply`): templates here read files the overlay installs.
+- Base configuration lives in `dot_config/dotfiles-base/`, the overlay's in
+  `~/.config/dotfiles-overlay/` under the same names. Templates read the base
+  layer from the source dir (`include`), never from its copy in `$HOME`: that
+  copy may not be applied yet when a `modify_` template renders. Neither layer
+  is rendered, so no `{{ }}`: use `$HOME` or `~`.
 - Only `bin/lib/overlays.sh` (and, for templates, a glob over the same
   configs) finds overlays: by config, never by a source-dir name.
 
 ## Ownership
 
-- `Brewfile` (shared) is curated by hand by the user: edit it only when asked,
+- `dot_config/dotfiles-base/Brewfile` (shared) is curated by hand by the user: edit it only when asked,
   or when a shared config file needs a package to work (say so). Ad-hoc
   installs are recorded automatically by `bin/sync-brewfile.sh` into the
   overlay's `Brewfile`.
@@ -46,16 +51,16 @@ target; Linux gets the shell, git and editor config:
   `bin/brew-cleanup.sh` (on `chezmoi apply`) removes it.
 - Settings files apps also write themselves are merged, not owned: VS Code
   and Claude Code `settings.json` come from `modify_` templates that call
-  `.chezmoitemplates/merge-jsonc`: it lays
-  `.chezmoitemplates/{vscode,claude}-settings.jsonc` and then the overlay's
-  fragment (a JSONC object) over the live file. A new merged JSONC file is
+  `.chezmoitemplates/merge-jsonc`: it lays the base's
+  `dot_config/dotfiles-base/{vscode,claude}-settings.jsonc` and then the overlay's
+  fragment of the same name (a JSONC object) over the live file. A new merged JSONC file is
   one such call; pass `"keep" true` for an app that rewrites the file in
   its own order (1Password): a file that already holds every value is then
   left as is. The drift check treats every `modify_` target alike. Change a shared setting in the
-  `.chezmoitemplates` file; what the app writes stays and isn't drift. A key
+  `dot_config/dotfiles-base` file (`chezmoi edit ~/.config/dotfiles-base/<file>`); what the app writes stays and isn't drift. A key
   removed from the source stays in the live file until deleted there.
   OpenLogi's and herdr's `config.toml` work the same way
-  (`.chezmoitemplates/{openlogi,herdr}-settings.toml`); its mouse settings are keyed
+  (`dot_config/dotfiles-base/{openlogi,herdr}-settings.toml`); its mouse settings are keyed
   by model (`identity.codename`), not by the `unit:` ID of one device.
 - `allowed_signers.tmpl` and `starship.toml.tmpl` are composed with the
   overlay's fragment (appended; a Starship fragment only adds tables the base
@@ -153,7 +158,7 @@ The user settled these; build on them:
   into `~/.claude/skills/` per skill, never by linking the whole directory
   (`synced/` there is Claude's own). Own skills come from `dot_agents/skills/`
   in a chezmoi source; third-party skills from APM at user scope, pinned, listed
-  in `.chezmoitemplates/apm-deps.yaml` or the overlay's `apm-deps.yaml`. The
+  in `dot_config/dotfiles-base/apm-deps.yaml` or the overlay's `apm-deps.yaml`. The
   APM lockfile isn't managed (APM rewrites it); the pins make it reproducible.
 - A modern replacement takes over the classic name only where the typed
   habit keeps working: `cat`=bat, `top`=btop, `df`=duf (drops `-h`), `dig`=doggo

@@ -65,7 +65,7 @@ cp "$tmp_pending" "$brew_removed"
 cp "$tmp_declared" "$declared_last"
 
 comm -23 "$tmp_live" "$tmp_declared" | comm -23 - "$brew_removed" > "$tmp_add"
-shared_missing="$(comm -13 "$tmp_live" <(keys "${SOURCE_DIR}/Brewfile"))"
+shared_missing="$(comm -13 "$tmp_live" <(keys "$shared_brewfile"))"
 
 report_removed() {
   if [ -s "$brew_removed" ]; then
@@ -95,7 +95,7 @@ fi
 
 comm -12 <(comm -13 "$tmp_live" "$tmp_declared") <(keys "$target") > "$tmp_remove"
 # Entries that moved to the shared Brewfile are duplicates here.
-comm -12 <(keys "$target") <(keys "${SOURCE_DIR}/Brewfile") > "$tmp_shared"
+comm -12 <(keys "$target") <(keys "$shared_brewfile") > "$tmp_shared"
 sort -u "$tmp_remove" "$tmp_shared" -o "$tmp_remove"
 
 # Rewrite the target: drop removed entries (with the description comment

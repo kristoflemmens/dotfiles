@@ -21,7 +21,8 @@ for _src in ${overlay_sources[@]+"${overlay_sources[@]}"}; do
 done
 unset _src
 
-declared_files=("${SOURCE_DIR}/Brewfile" ${overlay_brewfiles[@]+"${overlay_brewfiles[@]}"})
+shared_brewfile="${SOURCE_DIR}/dot_config/dotfiles-base/Brewfile"
+declared_files=("$shared_brewfile" ${overlay_brewfiles[@]+"${overlay_brewfiles[@]}"})
 
 own_brewfile="${overlay_brewfiles[0]:-}"
 

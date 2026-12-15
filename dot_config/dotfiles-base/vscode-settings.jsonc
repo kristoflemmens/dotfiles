@@ -26,8 +26,7 @@
   "containers.containerCommand": "/opt/homebrew/bin/docker",
   "containers.contexts.showInStatusBar": true,
   "containers.environment": {
-    "DOCKER_CONTEXT": "colima",
-    "DOCKER_HOST": "unix://{{ .chezmoi.homeDir }}/.colima/default/docker.sock"
+    "DOCKER_CONTEXT": "colima"
   },
   "diffEditor.experimental.showMoves": true,
   "diffEditor.ignoreTrimWhitespace": false,
