@@ -98,14 +98,6 @@ Done means all of these hold:
 
 ## Operating on the user's Mac
 
-- **The source dirs stay on `main`** (see `~/.claude/rules/worktrees.md`):
-  `~/.local/share/chezmoi`, the overlays' `~/.local/share/chezmoi-<name>` and
-  the symlinks to them in `~/Projects/Personal/dotfiles/` are what `dotfiles
-  apply` applies, so a branch checked out there gets applied. Branch in a
-  worktree under the source dir's `.worktrees/` (chezmoi ignores it), apply only after
-  the PR is merged and the source dir pulled (`dotfiles update`); to try a
-  change first, `chezmoi --source <worktree> diff`. An overlay's own AGENTS.md
-  defers to this one.
 - `chezmoi apply <dir>` applies everything under that directory. To leave one
   file alone, pass file paths, never a parent directory.
 - Restart the Dock with `launchctl kickstart -k gui/$(id -u)/com.apple.Dock.agent`:
