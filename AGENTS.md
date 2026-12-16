@@ -154,12 +154,16 @@ The user settled these; build on them:
   (`.chezmoiexternals/nvim.yaml`, pull is a `--dry-run`); edits are committed
   in the fork itself. `dotfiles update` fast-forwards it, but only when the
   working tree is clean and the branch hasn't diverged.
-- Agent skills live in `~/.agents/skills/` (shared by all agents), linked
-  into `~/.claude/skills/` per skill, never by linking the whole directory
-  (`synced/` there is Claude's own). Own skills come from `dot_agents/skills/`
-  in a chezmoi source; third-party skills from APM at user scope, pinned, listed
-  in `dot_config/dotfiles-base/apm-deps.yaml` or the overlay's `apm-deps.yaml`. The
-  APM lockfile isn't managed (APM rewrites it); the pins make it reproducible.
+- Agent skills and MCP servers come from APM at user scope, deployed by APM
+  into each target agent (`~/.claude/skills/`, `~/.claude.json`; `synced/`
+  in `~/.claude/skills/` is Claude's own). The layers are APM packages,
+  `dot_config/dotfiles-base/apm.yml` and the overlay's `apm.yml`;
+  `~/.apm/apm.yml` only depends on them and sets the targets. Everything
+  pinned; MCP secrets via `op run`, never in a layer. The APM lockfile isn't
+  managed (APM rewrites it); the pins make it reproducible. What APM can't
+  install (plugins with hooks for several agents or `userConfig`, such as
+  ponytail) stays in the agent's own settings. Own skills are symlinks from
+  a chezmoi source into each agent's skills directory.
 - A modern replacement takes over the classic name only where the typed
   habit keeps working: `cat`=bat, `top`=btop, `df`=duf (drops `-h`), `dig`=doggo
   (real dig for `+options` doggo lacks). fd, ripgrep, dust and tldr keep their
