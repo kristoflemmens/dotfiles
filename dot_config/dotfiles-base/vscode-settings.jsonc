@@ -253,6 +253,7 @@
     "**/.forgejo/workflows/*.yml",
     "**/.forgejo/workflows/*.yaml"
   ],
+  "chat.disableAIFeatures": true,
   "[markdown]": {
     "diffEditor.ignoreTrimWhitespace": false,
     "files.trimTrailingWhitespace": false
