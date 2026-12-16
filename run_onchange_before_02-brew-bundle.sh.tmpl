@@ -4,9 +4,7 @@ set -eufo pipefail
 {{- /* Overlay Brewfiles: this script installs them too, so it reruns when one changes. */}}
 {{- /* Same overlays as bin/lib/overlays.sh: a config per overlay, its sourceDir. */}}
 {{- range glob (joinPath .chezmoi.homeDir ".config/chezmoi-*/chezmoi.yaml") }}
-{{-   $source := get (include . | fromYaml) "sourceDir" | default "" }}
-{{-   $brewfile := joinPath $source "dot_config/dotfiles-overlay/Brewfile" }}
-{{-   if not (stat $brewfile) }}{{ $brewfile = joinPath $source "Brewfile" }}{{ end }}
+{{-   $brewfile := joinPath (get (include . | fromYaml) "sourceDir" | default "") "dot_config/dotfiles-overlay/Brewfile" }}
 {{-   if stat $brewfile }}
 # {{ $brewfile }} hash: {{ include $brewfile | sha256sum }}
 {{-   end }}

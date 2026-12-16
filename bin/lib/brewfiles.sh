@@ -17,13 +17,9 @@ BREW="${BREW:-/opt/homebrew/bin/brew}"
 
 overlay_brewfiles=()
 for _src in ${overlay_sources[@]+"${overlay_sources[@]}"}; do
-  # dot_config/dotfiles-overlay/Brewfile, or the source root's where an
-  # overlay hasn't moved it yet.
-  for _f in "$_src/dot_config/dotfiles-overlay/Brewfile" "$_src/Brewfile"; do
-    if [ -f "$_f" ]; then overlay_brewfiles+=("$_f"); break; fi
-  done
+  [ -f "$_src/dot_config/dotfiles-overlay/Brewfile" ] && overlay_brewfiles+=("$_src/dot_config/dotfiles-overlay/Brewfile")
 done
-unset _src _f
+unset _src
 
 shared_brewfile="${SOURCE_DIR}/dot_config/dotfiles-base/Brewfile"
 declared_files=("$shared_brewfile" ${overlay_brewfiles[@]+"${overlay_brewfiles[@]}"})
