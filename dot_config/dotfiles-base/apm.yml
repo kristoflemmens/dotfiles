@@ -1,0 +1,103 @@
+# Edit with `chezmoi edit ~/.config/dotfiles-base/apm.yml`.
+# The base layer of APM's user manifest: an APM package that ~/.apm/apm.yml
+# depends on (dot_apm/modify_apm.yml), as it does on the overlay's
+# ~/.config/dotfiles-overlay/apm.yml. What every Mac gets: third-party agent
+# skills (dependencies.apm) and MCP servers (dependencies.mcp). APM deploys
+# them to the targets in ~/.apm/apm.yml (claude, plus the overlay's targets:);
+# a targets: here would be ignored. Every entry is written out in full, a
+# skill as git (the repository URL), path (the skill's directory in it) and
+# ref (a tag or commit), an MCP server with its version pinned in its
+# command; no shorthand. One entry per skill: at user scope APM parks a
+# skills: selection for Claude instead of installing it. A removed entry is
+# uninstalled on the next apply.
+# Example:
+#   - git: https://github.com/owner/repository
+#     path: skills/some-skill
+#     ref: v1.0.0
+name: dotfiles-base
+version: 1.0.0
+dependencies:
+  apm:
+    # mattpocock/skills
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/ask-matt
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/code-review
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/codebase-design
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/diagnosing-bugs
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/domain-modeling
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/grill-with-docs
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/implement
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/improve-codebase-architecture
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/prototype
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/research
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/setup-matt-pocock-skills
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/tdd
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/to-spec
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/to-tickets
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/triage
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/wayfinder
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/engineering/wizard
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/grill-me
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/grilling
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/handoff
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/teach
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/to-questionnaire
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/wait-what
+    #   ref: v1.3.2
+    # - git: https://github.com/mattpocock/skills
+    #   path: skills/productivity/writing-for-agents
+    #   ref: v1.3.2
+    # others
+    # A Claude plugin repository: without a path, APM installs it as a native
+    # plugin (which doesn't load in git worktrees); its skills/humanizer
+    # directory is the plain skill.
+    - git: https://github.com/blader/humanizer
+      path: skills/humanizer
+      ref: v4.1.0
+    - git: https://github.com/herdrdev/herdr
+      path: skills/herdr
+      ref: v0.9.5

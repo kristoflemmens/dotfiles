@@ -1,21 +1,26 @@
 {{- /* chezmoi:modify-template */ -}}
-{{- /* APM's user manifest (~/.apm/apm.yml). The dependency list and targets
-       are owned here: the base's ~/.config/dotfiles-base/apm-deps.yaml plus
-       the overlay's ~/.config/dotfiles-overlay/apm-deps.yaml. Everything else APM writes (mcp, scripts, ...) stays.
-       An `apm install -g <pkg>` therefore shows up as drift: move the
-       package into one of the apm-deps.yaml files. */ -}}
+{{- /* APM's user manifest (~/.apm/apm.yml). Owned here: its dependencies,
+       the two layers as local APM packages (~/.config/dotfiles-base and, when
+       there is one, ~/.config/dotfiles-overlay, each with an apm.yml whose
+       skills and MCP servers APM installs), and its targets: claude plus the
+       overlay apm.yml's targets: (APM ignores targets in a dependency).
+       Everything else APM writes stays. The layers are paths, read by APM
+       in run_onchange_after_06 once both are applied. An `apm install -g
+       <pkg>` (or --mcp) therefore shows up as drift: move it into a layer. */ -}}
 {{- $m := dict -}}
 {{- if .chezmoi.stdin }}{{ $m = .chezmoi.stdin | fromYaml | default dict }}{{ end -}}
-{{- /* The base layer is read from the source, not its copy in $HOME:
-       this file is rendered before that copy is applied. */ -}}
-{{- $apm := list -}}
-{{- range list (joinPath .chezmoi.sourceDir "dot_config/dotfiles-base/apm-deps.yaml") (joinPath .chezmoi.homeDir ".config/dotfiles-overlay/apm-deps.yaml") -}}
-{{-   if stat . }}{{ $apm = concat $apm (get (include . | fromYaml | default dict) "apm" | default list) }}{{ end -}}
+{{- $layers := list (joinPath .chezmoi.homeDir ".config/dotfiles-base") -}}
+{{- $targets := list "claude" -}}
+{{- $overlay := joinPath .chezmoi.homeDir ".config/dotfiles-overlay/apm.yml" -}}
+{{- if stat $overlay -}}
+{{-   $layers = append $layers (dir $overlay) -}}
+{{-   $targets = concat $targets (get (include $overlay | fromYaml | default dict) "targets" | default list) | uniq -}}
 {{- end -}}
 {{- $deps := get $m "dependencies" | default dict -}}
-{{- $_ := set $deps "apm" $apm -}}
+{{- $_ := set $deps "apm" $layers -}}
+{{- $_ := unset $deps "mcp" -}}
 {{- $_ := set $m "dependencies" $deps -}}
-{{- $_ := set $m "targets" (list "agent-skills") -}}
+{{- $_ := set $m "targets" $targets -}}
 {{- if not (hasKey $m "name") }}{{ $_ := set $m "name" "user" }}{{ end -}}
 {{- if not (hasKey $m "version") }}{{ $_ := set $m "version" "1.0.0" }}{{ end -}}
 {{ toYaml $m }}

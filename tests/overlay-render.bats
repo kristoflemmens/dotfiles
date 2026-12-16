@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 # Renders this repo with the real chezmoi into a throwaway HOME that holds an
 # overlay: the fragments in tests/fixtures/dotfiles-overlay/ and an overlay
-# config whose source has a Brewfile and an own skill. Every template branch
+# config whose source has a Brewfile. Every template branch
 # that reads an overlay runs here; without an overlay (CI's render job) none
 # of them does. VS Code and the macOS scripts only on macOS.
 
@@ -13,7 +13,7 @@ setup() {
   cp -R "$BATS_TEST_DIRNAME/fixtures/dotfiles-overlay" "$HOME/.config/"
 
   osrc="$BATS_TEST_TMPDIR/overlay-src"
-  mkdir -p "$HOME/.config/chezmoi-fixture" "$osrc/dot_agents/skills/fixture-own"
+  mkdir -p "$HOME/.config/chezmoi-fixture"
   printf 'sourceDir: "%s"\n' "$osrc" > "$HOME/.config/chezmoi-fixture/chezmoi.yaml"
   mkdir -p "$osrc/dot_config/dotfiles-overlay"
   printf 'brew "fixture-formula"\n' > "$osrc/dot_config/dotfiles-overlay/Brewfile"
@@ -55,20 +55,23 @@ script() { # rendered run_ script, by name pattern
   grep -q '"fixture.vscode": true' "$HOME/Library/Application Support/Code/User/settings.json"
 }
 
-@test "APM manifest: the overlay's skills follow the shared ones" {
-  grep -q 'fixture/skills/fixture-skill#v1.0.0' "$HOME/.apm/apm.yml"
+@test "APM manifest: depends on both layers, base first" {
+  run grep -E -o "^ +- $HOME/.config/dotfiles-(base|overlay)\$" "$HOME/.apm/apm.yml"
+  [ "${#lines[@]}" -eq 2 ]
+  [[ ${lines[0]} == *dotfiles-base ]]
+  [ -f "$HOME/.config/dotfiles-base/apm.yml" ]
 }
 
-@test "APM manifest: the base's skills come first, and the base list is a managed file" {
-  [ -f "$HOME/.config/dotfiles-base/apm-deps.yaml" ]
-  grep -n -e 'herdrdev/herdr/skills/herdr' -e 'fixture/skills/fixture-skill' "$HOME/.apm/apm.yml" | cut -d: -f2 | head -1 | grep -q herdrdev
+@test "APM manifest: targets are claude plus the overlay's, once each" {
+  run sed -n '/^targets:/,/^[a-z]/p' "$HOME/.apm/apm.yml"
+  [[ $output == *'- claude'*'- copilot'* ]]
+  [ "$(grep -c -e '- claude$' "$HOME/.apm/apm.yml")" -eq 1 ]
 }
 
-@test "agent-skills script tracks the overlay list and the overlay's own skills" {
+@test "APM script tracks both layers' apm.yml" {
   run script agent-skills
-  [[ $output == *'base apm-deps.yaml hash: '[0-9a-f]* ]]
-  [[ $output == *'overlay apm-deps.yaml hash: '[0-9a-f]* ]]
-  [[ $output == *'chezmoi-fixture skills: fixture-own'* ]]
+  [[ $output == *'base apm.yml hash: '[0-9a-f]* ]]
+  [[ $output == *'overlay apm.yml hash: '[0-9a-f]* ]]
 }
 
 @test "brew script reruns on the overlay's Brewfile (macOS)" {

@@ -37,8 +37,8 @@ here. That comes from a private overlay repo per Mac, personal or work (see
   staged for Rectangle's own import by `run_onchange_after_05`
 - Neovim: `~/.config/nvim` is cloned from the kickstart.nvim fork when missing
   (`.chezmoiexternals/nvim.yaml`) and never pulled; commit and push in the fork
-- Agent skills, shared by every agent in `~/.agents/skills/` (see
-  [Agent skills](#agent-skills))
+- Agent skills and MCP servers, installed by APM into each agent (see
+  [Agent skills and MCP servers](#agent-skills-and-mcp-servers))
 - `~/.config/dotfiles-base/Brewfile` (shared, curated by hand); each overlay adds its own, maintained by `bin/sync-brewfile.sh`
 - `macos-defaults.tsv` — Dock, Finder, trackpad, keyboard defaults
 - Scripts run by `chezmoi apply`:
@@ -48,7 +48,7 @@ here. That comes from a private overlay repo per Mac, personal or work (see
   - `run_onchange_after_03` (re)load the LaunchAgents listed in `.chezmoidata.yaml`
   - `run_onchange_after_05` put `RectangleConfig.json` where Rectangle imports it
     on its next launch (after asking); re-export over the file to change it
-  - `run_onchange_after_06` agent skills: `apm install --global`, then links every skill in `~/.agents/skills/` into `~/.claude/skills/`; runs when a skill list or the own skills of any source change
+  - `run_onchange_after_06` agent skills and MCP servers: `apm install --global`; runs when a layer's `apm.yml` changes
   - `run_onchange_after_08` sets the Docker CLI keys (colima context, buildx alias and plugin dir) plus the overlay's `credHelpers` in `~/.docker/config.json`, leaving the rest to Docker
   - `run_onchange_after_09` lets herdr install its integration (`herdr integration install`) for each coding agent the machine has (claude, opencode); herdr owns those hook/plugin files, so chezmoi doesn't keep them
   - `run_onchange_after_10` reruns `bin/brew-cleanup.sh` when `bin/sync-brewfile.sh` recorded new uninstall requests (a Brewfile entry deleted while no Brewfile changed since)
@@ -63,24 +63,35 @@ graphify. Third-party Claude plugins are enabled in
 ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
 shortcuts instead of writing `shortcut:` comments in code.
 
-## Agent skills
+## Agent skills and MCP servers
 
-Every skill lives once in `~/.agents/skills/<name>/`, the location the agents
-share. Claude Code only reads `~/.claude/skills/`, so `bin/link-claude-skills.sh`
-(run by `run_onchange_after_06`) links each skill there (`~/.claude/skills/synced/`, which Claude itself
-manages, is left alone).
+[APM](https://microsoft.github.io/apm/) installs them at user scope, into
+every agent in the manifest's `targets` (`~/.claude/skills/` and
+`~/.claude.json` for Claude Code). `~/.apm/apm.yml` depends on the two
+layers, each a local APM package with its own `apm.yml`:
+`~/.config/dotfiles-base/apm.yml` for every Mac and, from an overlay,
+`~/.config/dotfiles-overlay/apm.yml`. `dot_apm/modify_apm.yml` owns the
+dependencies and the targets (`claude`, plus an overlay `apm.yml`'s
+`targets:`) and leaves the rest to APM.
 
-- **Own skills:** in a chezmoi source under `dot_agents/skills/<name>/`, here
-  for every Mac, in an overlay for one Mac.
-- **Third-party skills:** installed by [APM](https://microsoft.github.io/apm/)
-  at user scope (`~/.apm/apm.yml`, target `agent-skills`). The list for every
-  Mac is `~/.config/dotfiles-base/apm-deps.yaml`; an overlay adds its own in
-  `~/.config/dotfiles-overlay/apm-deps.yaml`. `dot_apm/modify_apm.yml` owns
-  the dependencies and targets in the manifest and leaves the rest to APM.
-  Pin each entry (`owner/repo/skills/name#v1.0.0` or `#<sha>`). To add a skill,
-  add it to a list and apply; an `apm install -g <pkg>` shows up as drift
-  until it's in a list. A removed entry is uninstalled on the next apply.
-  `apm outdated` / `apm update` find newer versions; bump the pin in the list.
+- **Skills:** under `dependencies.apm`, one entry per skill, written out in
+  full: `git` (the repository URL), `path` (the skill's directory) and `ref`
+  (a tag or commit). No shorthand, and no `skills:` selection: at user scope
+  APM parks one for Claude instead of installing it.
+- **MCP servers:** under `dependencies.mcp`, self-defined (`registry: false`)
+  with the version pinned in the command. Secrets stay in 1Password: the
+  command runs under `op run --env-file`, whose file holds only `op://`
+  references.
+- **Own skills:** in a chezmoi source, linked into each agent's skills
+  directory (`dot_claude/skills/symlink_<name>.tmpl`), so an edit is live
+  at once.
+
+To add one, add it to a layer and apply; an `apm install -g <pkg>` (or
+`--mcp`) shows up as drift until it's in a layer. A removed entry is
+uninstalled on the next apply. `apm outdated` / `apm update` find newer
+versions; bump the pin in the layer. Plugins APM can't install (ponytail:
+hooks for several agents, `userConfig`) stay in the agent's own settings,
+such as `claude-settings.jsonc`.
 
 ## Bootstrap a new Mac
 
@@ -125,10 +136,10 @@ and state.
 
 Base and overlay are configured the same way. The base's own configuration
 lives in `dot_config/dotfiles-base/`, installed as `~/.config/dotfiles-base/`
-(`apm-deps.yaml`, `claude-settings.jsonc`, `vscode-settings.jsonc`,
+(`apm.yml`, `claude-settings.jsonc`, `vscode-settings.jsonc`,
 `1password-settings.jsonc`, `herdr-settings.toml`, `openlogi-settings.toml`,
-`Brewfile`), so `chezmoi edit ~/.config/dotfiles-base/apm-deps.yaml` works like
-`chez<name> edit ~/.config/dotfiles-overlay/apm-deps.yaml`. The templates read
+`Brewfile`), so `chezmoi edit ~/.config/dotfiles-base/apm.yml` works like
+`chez<name> edit ~/.config/dotfiles-overlay/apm.yml`. The templates read
 the base layer from this repo's source, then the overlay's file of the same
 name from `~/.config/dotfiles-overlay/`; neither layer is rendered (write
 `$HOME` where the app expands it). The copy in `$HOME` is only the handle for
@@ -148,7 +159,7 @@ when they exist, all under `~/.config/dotfiles-overlay/`:
 | `herdr-settings.toml`                                 | `~/.config/herdr/config.toml`: TOML tables merged over the shared ones                   |
 | `zsh/zshenv.zsh`, `zsh/zprofile.zsh`, `zsh/zshrc.zsh` | sourced by the zsh files                                                                 |
 | `zsh/plugins.txt`                                     | extra antidote bundles, appended to `~/.config/zsh/plugins.txt`                          |
-| `apm-deps.yaml`                                       | extra third-party skills (`apm:` list), appended to the dependencies in `~/.apm/apm.yml` |
+| `apm.yml`                                             | an APM package `~/.apm/apm.yml` depends on (skills, MCP servers); its `targets:` are added to the manifest's |
 | `docker-config.json`                                  | a JSON object (its `credHelpers`) merged into `~/.docker/config.json` by `run_onchange_after_08` |
 | `Brewfile`                                            | installed by `bin/brew-bundle.sh` after the shared one; ad-hoc installs land here |
 
