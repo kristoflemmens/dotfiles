@@ -29,8 +29,8 @@
     // Lazy senior dev mode: smallest change that works. Its hooks (session,
     // subagent and prompt) run node.
     "ponytail@ponytail": true,
-    // Replies shaped for an ADHD reader, on demand with /i-have-adhd. Its
-    // session hook (node) does nothing without ~/.claude/.i-have-adhd-always.
+    // Replies shaped for an ADHD reader. Its session hook (node) turns it on
+    // in every session because ~/.claude/.i-have-adhd-always exists.
     "i-have-adhd@i-have-adhd": true,
     // Synced from claude.ai: the first is unused, the other two are off
     // unless an overlay turns them on.
