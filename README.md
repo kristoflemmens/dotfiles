@@ -61,7 +61,9 @@ here. That comes from a private overlay repo per Mac, personal or work (see
 graphify. Third-party Claude plugins are enabled in
 `~/.config/dotfiles-base/claude-settings.jsonc`, their marketplace pinned by tag:
 ponytail (lazy senior dev mode), with `rules/ponytail.md` so it lists its
-shortcuts instead of writing `shortcut:` comments in code.
+shortcuts instead of writing `shortcut:` comments in code, and i-have-adhd
+(replies shaped for an ADHD reader), on in every session through the flag file
+`~/.claude/.i-have-adhd-always`.
 
 ## Agent skills and MCP servers
 
