@@ -8,7 +8,9 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "$HOME/.local/bin/cs render",
+    // `cs render` as a module: cs checks its command daily without expanding
+    // $HOME and rewrites `$HOME/.local/bin/cs`; it leaves the module form alone.
+    "command": "$HOME/.local/share/uv/tools/claude-statusbar/bin/python -m claude_statusbar.cli render",
     "refreshInterval": 1
   },
   "tui": "fullscreen",
