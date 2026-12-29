@@ -39,6 +39,11 @@ else
   compinit -u -C -d "$ZSH_CACHE_DIR/zcompdump"
 fi
 unset stale
+# zsh's own git completion instead of the one Homebrew's git ships, which mixes
+# every file into `git checkout <tab>`; zsh's offers only the changed ones.
+zsh_git=(${^${fpath:#*/site-functions}}/_git(N))
+(( $#zsh_git )) && unfunction _git && autoload -Uz $zsh_git[1]
+unset zsh_git
 zstyle ':completion:*' menu select
 zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"   # default: ~/.zcompcache
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
