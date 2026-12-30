@@ -7,6 +7,9 @@ set -eufo pipefail
 # Docker rewrites the file in its own key order, which would show up as drift.
 # Objects are merged, lists replaced; a key removed here stays in the file
 # until deleted there. Runs when the merged keys change.
+# The credHelpers also go into helm's own registry config: helm only falls
+# back to Docker's while its own holds no login, and `helm registry login`
+# would store one there that expires.
 {{- /* colima and docker-buildx are in the shared Brewfile. */}}
 {{- $docker := dict
       "currentContext" "colima"
@@ -20,10 +23,17 @@ desired=$(cat <<'JSON'
 JSON
 )
 
-config="$HOME/.docker/config.json"
-mkdir -p "$(dirname "$config")"
-[ -s "$config" ] || echo '{}' >"$config"
-tmp=$(mktemp)
-# jq comes from the shared Brewfile, installed by run_onchange_before_02.
-/opt/homebrew/bin/jq --tab --argjson d "$desired" '. * $d' "$config" >"$tmp"
-if cmp -s "$tmp" "$config"; then rm "$tmp"; else mv "$tmp" "$config"; chmod 600 "$config"; fi
+merge() { # lay the JSON object $2 over the file $1
+  local config=$1 tmp
+  mkdir -p "$(dirname "$config")"
+  [ -s "$config" ] || echo '{}' >"$config"
+  tmp=$(mktemp)
+  # jq comes from the shared Brewfile, installed by run_onchange_before_02.
+  /opt/homebrew/bin/jq --tab --argjson d "$2" '. * $d' "$config" >"$tmp"
+  if cmp -s "$tmp" "$config"; then rm "$tmp"; else mv "$tmp" "$config"; chmod 600 "$config"; fi
+}
+
+merge "$HOME/.docker/config.json" "$desired"
+{{- with get $docker "credHelpers" }}
+merge "$HOME/Library/Preferences/helm/registry/config.json" '{{ dict "credHelpers" . | toJson }}'
+{{- end }}
