@@ -22,7 +22,9 @@ write=1
 # If the declared defaults haven't been applied yet (e.g. after a pull or an
 # apply with --exclude=scripts), the live values are stale, not drift:
 # writing them back would undo the declared change.
-if [ "$write" -eq 1 ] && chezmoi --source "$SCRIPT_DIR" status --include=scripts 2>/dev/null | grep -q 'macos-defaults'; then
+# Not a pipe: grep -q stops at the match, and pipefail would then report
+# chezmoi's broken pipe as "no match".
+if [ "$write" -eq 1 ] && grep -q 'macos-defaults' < <(chezmoi --source "$SCRIPT_DIR" status --include=scripts 2>/dev/null); then
   echo "==> macos-defaults.tsv has changes that aren't applied yet; reporting only. Run chezmoi apply first."
   write=0
 fi
