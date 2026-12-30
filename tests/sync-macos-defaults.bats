@@ -53,3 +53,11 @@ sync() { run "$src/bin/sync-macos-defaults.sh" "$@"; [ "$status" -eq 0 ]; }
   [[ $output == *"aren't applied yet; reporting only"* ]]
   grep -q '^|com.apple.dock|tilesize|int|48$' "$src/macos-defaults.tsv"
 }
+
+@test "not applied yet is also seen when chezmoi status writes on after the match" {
+  live dock tilesize 64
+  printf '#!/bin/bash\necho " R 02-macos-defaults.sh"\nsleep 0.3\necho " R 03-later.sh"\n' > "$BATS_TEST_TMPDIR/stubs/chezmoi"
+  sync
+  [[ $output == *"aren't applied yet; reporting only"* ]]
+  grep -q '^|com.apple.dock|tilesize|int|48$' "$src/macos-defaults.tsv"
+}

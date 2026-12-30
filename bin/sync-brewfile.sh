@@ -137,7 +137,7 @@ if [ -s "$tmp_shared" ]; then
   echo "Removed (in the shared Brewfile now):"
   sed 's/^/  /' "$tmp_shared"
 fi
-if comm -23 "$tmp_remove" "$tmp_shared" | grep -q .; then
+if grep -q . < <(comm -23 "$tmp_remove" "$tmp_shared"); then
   echo "Removed (no longer installed):"
   comm -23 "$tmp_remove" "$tmp_shared" | sed 's/^/  /'
 fi
