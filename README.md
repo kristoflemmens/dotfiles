@@ -49,7 +49,7 @@ here. That comes from a private overlay repo per Mac, personal or work (see
   - `run_onchange_after_05` put `RectangleConfig.json` where Rectangle imports it
     on its next launch (after asking); re-export over the file to change it
   - `run_onchange_after_06` agent skills and MCP servers: `apm install --global`; runs when a layer's `apm.yml` changes
-  - `run_onchange_after_08` sets the Docker CLI keys (colima context, buildx alias and plugin dir) plus the overlay's `credHelpers` in `~/.docker/config.json`, leaving the rest to Docker
+  - `run_onchange_after_08` sets the Docker CLI keys (colima context, buildx alias and plugin dir) plus the overlay's `credHelpers` in `~/.docker/config.json`, leaving the rest to Docker; the `credHelpers` also go into helm's registry config
   - `run_onchange_after_09` lets herdr install its integration (`herdr integration install`) for each coding agent the machine has (claude, opencode); herdr owns those hook/plugin files, so chezmoi doesn't keep them
   - `run_onchange_after_10` reruns `bin/brew-cleanup.sh` when `bin/sync-brewfile.sh` recorded new uninstall requests (a Brewfile entry deleted while no Brewfile changed since)
   - `run_onchange_after_11` sudo with the Apple Watch or Touch ID, also inside herdr/tmux: builds [pam-watchid](https://github.com/mostpinkest/pam-watchid) (not in Homebrew; `pamWatchid` in `.chezmoidata.yaml` pins the commit and archive checksum) into `/usr/local/lib/pam`, and owns `/etc/pam.d/sudo_local`: `pam_reattach` (Brewfile), `pam_watchid`, then `pam_tid` as fallback. The `pam_watchid` line is written only once the module is installed. Needs sudo: without a terminal it prints what to do and keeps running on every apply until done (its rendered content checks the live file, unlike the other scripts)
@@ -162,7 +162,7 @@ when they exist, all under `~/.config/dotfiles-overlay/`:
 | `zsh/zshenv.zsh`, `zsh/zprofile.zsh`, `zsh/zshrc.zsh` | sourced by the zsh files                                                                 |
 | `zsh/plugins.txt`                                     | extra antidote bundles, appended to `~/.config/zsh/plugins.txt`                          |
 | `apm.yml`                                             | an APM package `~/.apm/apm.yml` depends on (skills, MCP servers); its `targets:` are added to the manifest's |
-| `docker-config.json`                                  | a JSON object (its `credHelpers`) merged into `~/.docker/config.json` by `run_onchange_after_08` |
+| `docker-config.json`                                  | a JSON object (its `credHelpers`) merged into `~/.docker/config.json` by `run_onchange_after_08`, `credHelpers` also into helm's registry config |
 | `Brewfile`                                            | installed by `bin/brew-bundle.sh` after the shared one; ad-hoc installs land here |
 
 Adding an overlay `<name>` to a Mac, after the base bootstrap, with 1Password's

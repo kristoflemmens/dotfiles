@@ -92,6 +92,17 @@ script() { # rendered run_ script, by name pattern
   [[ $output == *'"currentContext": "colima"'* ]]
 }
 
+@test "Docker config script gives helm the credHelpers too, next to its own logins (macOS)" {
+  [[ $OSTYPE == darwin* ]] || skip "macOS script"
+  local f="$HOME/Library/Preferences/helm/registry/config.json"
+  mkdir -p "$(dirname "$f")"
+  echo '{"auths":{"other.example.com":{"auth":"kept"}}}' > "$f"
+  script docker-config > "$BATS_TEST_TMPDIR/docker-config.sh"
+  bash "$BATS_TEST_TMPDIR/docker-config.sh"
+  [ "$(jq -c . "$f")" = '{"auths":{"other.example.com":{"auth":"kept"}},"credHelpers":{"fixture.example.com":"fixture"}}' ]
+  [ "$(jq -r '.credHelpers["fixture.example.com"]' "$HOME/.docker/config.json")" = fixture ]
+}
+
 @test "herdr config: shared preferences over what herdr wrote itself (macOS)" {
   [[ $OSTYPE == darwin* ]] || skip "herdr config is macOS-only"
   grep -q 'name = "tokyo-night"' "$HOME/.config/herdr/config.toml"
