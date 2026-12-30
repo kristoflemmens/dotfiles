@@ -50,6 +50,11 @@ script() { # rendered run_ script, by name pattern
   grep -q '"fixtureClaude": true' "$HOME/.claude/settings.json"
 }
 
+@test "Claude Code settings: an empty list in the overlay replaces the base's list" {
+  grep -q '"deniedMcpServers": \[{' "$repo/dot_config/dotfiles-base/claude-settings.jsonc"
+  grep -q '"deniedMcpServers": \[\]' "$HOME/.claude/settings.json"
+}
+
 @test "VS Code settings: the JSONC fragment, comment and all, is merged" {
   [[ $OSTYPE == darwin* ]] || skip "VS Code settings are macOS-only"
   grep -q '"fixture.vscode": true' "$HOME/Library/Application Support/Code/User/settings.json"

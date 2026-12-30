@@ -16,7 +16,14 @@
 {{- if .root.chezmoi.stdin }}{{ $settings = .root.chezmoi.stdin | fromJsonc }}{{ end -}}
 {{- $before := toJson $settings -}}
 {{- range list (joinPath .root.chezmoi.sourceDir "dot_config/dotfiles-base" .name) (joinPath .root.chezmoi.homeDir ".config/dotfiles-overlay" .name) -}}
-{{-   if stat . }}{{ $settings = mergeOverwrite $settings (include . | fromJsonc) }}{{ end -}}
+{{-   if stat . -}}
+{{-     $layer := include . | fromJsonc -}}
+{{-     $settings = mergeOverwrite $settings $layer -}}
+{{- /* chezmoi 2.75.1's mergeOverwrite skips an empty list. */ -}}
+{{-     range $key, $value := $layer -}}
+{{-       if and (kindIs "slice" $value) (not $value) }}{{ $_ := set $settings $key $value }}{{ end -}}
+{{-     end -}}
+{{-   end -}}
 {{- end -}}
 {{- if and $keep (not .root.chezmoi.stdin) -}}
 {{- else if and $keep (eq $before (toJson $settings)) -}}
