@@ -124,8 +124,6 @@ cask "ghostty"
 cask "google-chrome"
 # Set up your HP printer
 cask "hp-easy-start"
-# JetBrains tools manager
-cask "jetbrains-toolbox"
 # Clipboard manager
 cask "maccy"
 # Tool to control external monitor brightness & volume
