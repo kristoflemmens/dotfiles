@@ -4,7 +4,8 @@
   "extends": [":dependencyDashboard", ":semanticCommitsDisabled"],
   "enabledManagers": ["custom.regex"],
   "timezone": "Europe/Brussels",
-  "schedule": ["* 0-7 * * 1"],
+  "schedule": ["* * * * 1"],
+  "platformCommit": "enabled",
   "automerge": false,
   "customManagers": [
     {

@@ -1,0 +1,22 @@
+name: renovate
+
+# Runs every day, so a ticked box on the dashboard issue or a rebase doesn't
+# wait a week; new pull requests only come on Mondays (renovate-apm.json
+# in kristoflemmens/dotfiles, .github/).
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  renovate:
+    # The shared workflow pins Renovate's version and runs it as a GitHub App.
+    permissions:
+      contents: read
+    uses: klconsultancy/workflows/.github/workflows/renovate.yml@a473927fcc2219e65be25ed86805237a142ce27a # v1.1.0
+    with:
+      app-client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+    secrets:
+      RENOVATE_APP_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
