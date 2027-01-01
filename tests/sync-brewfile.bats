@@ -104,3 +104,21 @@ pending() { cat "$HOME/.local/state/dotfiles/brewfile-removed"; }
   [[ $output == *'in the shared Brewfile now'*'brew "bats-core"'* ]]
   [ ! -s "$HOME/.local/state/dotfiles/brewfile-removed" ]
 }
+
+@test "the overlay Brewfile is applied, so what sync wrote isn't drift" {
+  overlay another   # sorts first, but has no Brewfile
+  installed 'brew "git"' 'brew "bat"'
+  sync
+  [ "$(cat "$BATS_TEST_TMPDIR/chezmoi.log")" = "personal apply $HOME/.config/dotfiles-overlay/Brewfile" ]
+}
+
+@test "a failed apply is reported and retried on the next run" {
+  installed 'brew "git"' 'brew "bat"'
+  touch "$BATS_TEST_TMPDIR/fail-personal"
+  sync
+  [[ $output == *"Couldn't apply"*'Updated'* ]]
+  rm "$BATS_TEST_TMPDIR/fail-personal"
+  sync
+  [ "$(grep -c '^personal apply ' "$BATS_TEST_TMPDIR/chezmoi.log")" -eq 2 ]
+  [[ $output != *"Couldn't apply"* ]]
+}

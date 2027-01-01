@@ -19,6 +19,9 @@
 #   uninstall request, not an ad-hoc install: kept out of the machine's own
 #   file until bin/brew-cleanup.sh (on `chezmoi apply`) removes or keeps it
 #
+# The machine's own file is then applied to ~/.config/dotfiles-overlay/Brewfile,
+# so that what this script wrote isn't reported as drift.
+#
 # Nothing is committed. Review with `chezmoi --config <overlay config> git
 # diff` and commit, or move entries to the shared Brewfile.
 #
@@ -143,6 +146,11 @@ if grep -q . < <(comm -23 "$tmp_remove" "$tmp_shared"); then
 fi
 report_removed
 report_shared_missing
+
+# On every run, so a failed apply is made up for by the next one. No --force:
+# a copy edited by hand is left alone, and the drift check reports it.
+"$DOTFILES_CHEZMOI" --config "$own_config" apply "${HOME}/.config/dotfiles-overlay/Brewfile" ||
+  echo "==> Couldn't apply ~/.config/dotfiles-overlay/Brewfile; the drift check reports it."
 
 if [ "$changed" -eq 0 ]; then
   echo "==> ${target##*/} is up to date."
