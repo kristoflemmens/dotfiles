@@ -1,8 +1,13 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Pinned versions in a layer's apm.yml. Shared preset: an overlay extends github>kristoflemmens/dotfiles//.github/renovate-apm. Renovate's own apm manager only reads the owner/repo#ref shorthand, hence the custom managers.",
-  "extends": [":dependencyDashboard", ":semanticCommitsDisabled"],
-  "enabledManagers": ["custom.regex"],
+  "description": "Pinned versions in a layer's apm.yml, and GitHub Actions. Shared preset: an overlay extends github>kristoflemmens/dotfiles//.github/renovate-apm. Renovate's own apm manager only reads the owner/repo#ref shorthand, hence the custom managers.",
+  "extends": [
+    ":dependencyDashboard",
+    ":semanticCommitsDisabled",
+    "helpers:pinGitHubActionDigests",
+    "github>klconsultancy/workflows:shared-workflows"
+  ],
+  "enabledManagers": ["custom.regex", "github-actions"],
   "timezone": "Europe/Brussels",
   "schedule": ["* * * * 1"],
   "platformCommit": "enabled",
@@ -41,6 +46,13 @@
       "description": "All skills in one pull request, majors included",
       "matchDatasources": ["git-tags", "git-refs"],
       "groupName": "agent skills",
+      "separateMajorMinor": false
+    },
+    {
+      "description": "All actions in one pull request; the shared workflows' pin gets its own, from their preset",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["!klconsultancy/workflows"],
+      "groupName": "actions",
       "separateMajorMinor": false
     }
   ]
