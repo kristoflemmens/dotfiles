@@ -94,11 +94,12 @@ uninstalled on the next apply.
 
 Renovate proposes newer versions every Monday (`.github/renovate-apm.json`,
 a preset the overlays extend): one pull request for the skills, one per MCP
-server. Each repository runs it itself (`.github/workflows/renovate.yml`),
+server, one for GitHub Actions (pinned to a commit) and one for the shared
+workflows. Each repository runs it itself (`.github/workflows/renovate.yml`),
 as a GitHub App: the variable `RENOVATE_APP_CLIENT_ID` and the secret
-`RENOVATE_APP_PRIVATE_KEY`. Nothing merges by itself: a skill is instructions for an agent, so
-read its diff, and try an MCP server on the Mac. A skill pinned to a commit
-follows `main`, or the branch named in a comment behind it:
+`RENOVATE_APP_PRIVATE_KEY`. Nothing merges by itself: a skill is instructions
+for an agent, so read its diff, and try an MCP server on the Mac. A skill
+pinned to a commit follows `main`, or the branch named in a comment behind it:
 `ref: <commit> # master`. Commented-out entries aren't bumped.
 
 Plugins APM can't install (ponytail: hooks for several agents, `userConfig`)
