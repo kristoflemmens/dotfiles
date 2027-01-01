@@ -1,0 +1,46 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Pinned versions in a layer's apm.yml. Shared preset: an overlay extends github>kristoflemmens/dotfiles//.github/renovate-apm. Renovate's own apm manager only reads the owner/repo#ref shorthand, hence the custom managers.",
+  "extends": [":dependencyDashboard", ":semanticCommitsDisabled"],
+  "enabledManagers": ["custom.regex"],
+  "timezone": "Europe/Brussels",
+  "schedule": ["* 0-7 * * 1"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Skills pinned to a release tag",
+      "managerFilePatterns": ["/^dot_config/dotfiles-(base|overlay)/apm\\.yml$/"],
+      "matchStrings": [
+        "\\n +- git: (?<packageName>https://github\\.com/(?<depName>\\S+))\\n(?: +path: \\S+\\n)? +ref: (?<currentValue>v\\d\\S*)"
+      ],
+      "datasourceTemplate": "git-tags",
+      "versioningTemplate": "semver-coerced"
+    },
+    {
+      "customType": "regex",
+      "description": "Skills pinned to a commit: follow main, or the branch named in a comment after the commit",
+      "managerFilePatterns": ["/^dot_config/dotfiles-(base|overlay)/apm\\.yml$/"],
+      "matchStrings": [
+        "\\n +- git: (?<packageName>https://github\\.com/(?<depName>\\S+))\\n(?: +path: \\S+\\n)? +ref: (?<currentDigest>[a-f0-9]{40})(?: +# +(?<currentValue>\\S+))?"
+      ],
+      "currentValueTemplate": "{{#if currentValue}}{{{currentValue}}}{{else}}main{{/if}}",
+      "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "MCP servers started with uvx",
+      "managerFilePatterns": ["/^dot_config/dotfiles-(base|overlay)/apm\\.yml$/"],
+      "matchStrings": ["uvx [^\\n]*?(?<depName>[A-Za-z0-9._-]+)==(?<currentValue>[^\\s\"']+)"],
+      "datasourceTemplate": "pypi"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "All skills in one pull request, majors included",
+      "matchDatasources": ["git-tags", "git-refs"],
+      "groupName": "agent skills",
+      "separateMajorMinor": false
+    }
+  ]
+}

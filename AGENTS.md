@@ -159,7 +159,9 @@ The user settled these; build on them:
   in `~/.claude/skills/` is Claude's own). The layers are APM packages,
   `dot_config/dotfiles-base/apm.yml` and the overlay's `apm.yml`;
   `~/.apm/apm.yml` only depends on them and sets the targets. Everything
-  pinned; MCP secrets via `op run`, never in a layer. The APM lockfile isn't
+  pinned, and bumped by Renovate pull requests (`.github/renovate-apm.json`, a
+  preset the overlays extend; its regexes expect `git`, `path`, `ref` in that
+  order); MCP secrets via `op run`, never in a layer. The APM lockfile isn't
   managed (APM rewrites it); the pins make it reproducible. What APM can't
   install (plugins with hooks for several agents or `userConfig`, such as
   ponytail) stays in the agent's own settings. Own skills are symlinks from
